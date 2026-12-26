@@ -1,0 +1,24 @@
+{
+  "name": "paylull",
+  "version": "1.0.0",
+  "description": "PayLull — Telegram Mini App untuk bayar privat pakai AnomaPay (static, no server)",
+  "engines": {
+    "node": ">=22"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 4173 --host",
+    "test:node": "node test/sdk.node.mjs",
+    "test:browser": "node test/sdk.browser.mjs"
+  },
+  "dependencies": {
+    "@anomaorg/anoma-app-sdk": "2.0.1",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.1",
+    "vite": "^7.0.0"
+  }
+}

@@ -1,0 +1,20 @@
+node_modules/
+dist/
+*.log
+.DS_Store
+test/_debug.mjs
+
+.vercel
+.env
+.env.*
+!.env.example
+
+# credentials / keyring / secrets
+*.pem
+*.key
+keyring*
+*credential*
+*secret*
+*.token
+id_rsa
+id_rsa.*

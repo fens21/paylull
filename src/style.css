@@ -1,0 +1,215 @@
+/* =========================================================================
+   Tema "Void" — PayLull
+   Token warna didefinisikan SEKALI sebagai CSS variables, dua scope:
+     :root                     → dark (default)
+     :root[data-theme="light"] → light (override)
+   Jangan hardcode hex tema di komponen — selalu pakai var(--...).
+   ========================================================================= */
+
+/* ---------- Font stack (dimuat via Google Fonts di index.html) ---------- */
+:root {
+  --font-display: "Space Grotesk", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+}
+
+/* =========================================================================
+   SCOPE DARK (default)
+   ========================================================================= */
+:root {
+  color-scheme: dark;
+
+  /* Void dark — nilai WAJIB persis */
+  --bg: #0B0D14;
+  --surface: #151A26;
+  --border: #232A38;
+  --text-primary: #F5F7FB;
+  --text-secondary: #A0A8B8;
+  --accent: #6E8BFF;
+  --accent-hover: #5876EA;
+  --accent-text: #6E8BFF;   /* accent saat dipakai sebagai warna teks */
+  --on-accent: #0B0D14;     /* teks di atas permukaan accent (kontras 6.3:1) */
+  --success: #2FD08C;
+  --error: #FF6B6B;
+
+  /* token semantik pelengkap (bukan bagian palet inti) */
+  --warn-bg: #2A2413;
+  --warn-border: #6B5A1C;
+  --warn-text: #E9C94A;
+  --warn-muted: #CBB086;
+  --dot-idle: #5B6476;
+  --badge-bg: #333C55;
+  --badge-text: #C7D0E4;
+  --overlay: rgba(0, 0, 0, 0.6);
+
+  /* QR = selalu gelap-di-atas-putih untuk kompatibilitas scanner (independen tema) */
+  --qr-bg: #FFFFFF;
+  --qr-fg: #10131C;
+
+  --radius: 14px;
+}
+
+/* =========================================================================
+   SCOPE LIGHT (override saat data-theme="light")
+   ========================================================================= */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  /* Void light — nilai WAJIB persis */
+  --bg: #F6F7F9;
+  --surface: #FFFFFF;
+  --border: #E4E7EC;
+  --text-primary: #10131C;
+  --text-secondary: #5A6272;
+  --accent: #6E8BFF;
+  --accent-hover: #5876EA;
+  --accent-text: #3452C9;   /* teks aksen di light */
+  --on-accent: #0B0D14;     /* teks di atas accent (kontras 6.3:1) */
+  --success: #0B6E4F;
+  --error: #C62828;
+
+  /* token semantik pelengkap */
+  --warn-bg: #FFF6E5;
+  --warn-border: #E0B35B;
+  --warn-text: #8A6116;
+  --warn-muted: #6B5B2E;
+  --dot-idle: #9AA3B5;
+  --badge-bg: #E8ECF3;
+  --badge-text: #3C4657;
+  --overlay: rgba(16, 19, 28, 0.5);
+
+  --qr-bg: #FFFFFF;
+  --qr-fg: #10131C;
+}
+
+/* =========================================================================
+   Base & layout
+   ========================================================================= */
+* { box-sizing: border-box; }
+
+/* `hidden` harus menang atas display yang di-set komponen (mis. .overlay) */
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.5;
+}
+
+#app { max-width: 520px; margin: 0 auto; padding: 14px 16px 40px; }
+
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.top-right { display: flex; align-items: center; gap: 10px; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.logo {
+  width: 42px; height: 42px; border-radius: 12px;
+  display: grid; place-items: center;
+  background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+  color: var(--on-accent); font-family: var(--font-display); font-size: 20px; font-weight: 800;
+}
+h1 { font-size: 20px; margin: 0; font-family: var(--font-display); }
+.tagline { margin: 0; font-size: 12px; color: var(--text-secondary); }
+
+.status { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--text-secondary); }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--dot-idle); }
+.dot.loading { background: var(--warn-text); animation: pulse 1s infinite; }
+.dot.ok { background: var(--success); }
+.dot.bad { background: var(--error); }
+.dot.idle { background: var(--dot-idle); }
+@keyframes pulse { 50% { opacity: 0.35; } }
+
+.theme-toggle {
+  width: 34px; height: 34px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--surface);
+  color: var(--text-primary); font-size: 16px; cursor: pointer;
+  display: grid; place-items: center; transition: opacity .15s;
+}
+.theme-toggle:active { opacity: 0.75; }
+
+.tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+.tab {
+  flex: 1; padding: 11px 6px; border-radius: 12px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text-secondary); font-size: 13px; font-weight: 600; cursor: pointer;
+  transition: all .15s ease;
+}
+.tab.active { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+
+.panel { display: none; }
+.panel.active { display: block; }
+
+h2 { font-size: 17px; margin: 0 0 6px; font-family: var(--font-display); }
+h3 { font-family: var(--font-display); }
+p.muted { color: var(--text-secondary); }
+.small { font-size: 12px; }
+.hint { font-size: 12px; margin: 6px 0; color: var(--text-secondary); }
+.hint.ok { color: var(--success); }
+.hint.bad { color: var(--error); }
+
+label { display: block; font-size: 12px; color: var(--text-secondary); margin: 12px 0 4px; }
+
+input, textarea {
+  width: 100%; padding: 11px 12px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text-primary);
+  font-size: 14px; font-family: inherit; resize: vertical;
+}
+input:focus, textarea:focus { outline: none; border-color: var(--accent); }
+
+.addr {
+  font-family: var(--font-mono);
+  font-size: 12px; line-height: 1.5; word-break: break-all; min-height: 64px;
+}
+
+.row { display: flex; gap: 8px; margin-top: 8px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.btn {
+  padding: 12px 16px; border-radius: 12px; cursor: pointer;
+  font-size: 14px; font-weight: 600; font-family: inherit; transition: opacity .15s, background-color .15s;
+  color: var(--text-primary); background: var(--surface); border: 1px solid var(--border);
+}
+.btn:active { opacity: 0.75; }
+.btn.primary { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+.btn.primary:hover { background: var(--accent-hover); }
+.btn.ghost { background: transparent; }
+.btn.danger { background: transparent; color: var(--error); border-color: var(--error); }
+.btn.warn { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-border); }
+.btn.block { width: 100%; margin-top: 12px; }
+
+.badge {
+  display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 10px;
+  background: var(--badge-bg); color: var(--badge-text); vertical-align: middle;
+}
+.badge.sim { background: var(--warn-border); color: var(--warn-text); }
+
+.qr-holder { margin: 12px 0; text-align: center; background: var(--qr-bg); border-radius: 12px; padding: 12px; }
+.qr-holder img { width: 200px; height: 200px; display: block; margin: 0 auto; }
+
+.sim-box {
+  margin-top: 22px; padding: 14px; border: 1px dashed var(--warn-border);
+  border-radius: 12px; background: var(--warn-bg);
+}
+.sim-box p.muted { margin: 8px 0 0; color: var(--warn-muted); }
+
+.foot { margin-top: 26px; padding-top: 12px; border-top: 1px solid var(--border); color: var(--text-secondary); }
+.foot strong { color: var(--text-primary); }
+
+/* Modal */
+.overlay {
+  position: fixed; inset: 0; background: var(--overlay); display: grid; place-items: center; z-index: 50; padding: 20px;
+}
+.modal {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+  padding: 20px; max-width: 420px; width: 100%;
+}
+.modal h3 { margin: 0 0 8px; }
+.modal ol { padding-left: 20px; margin: 12px 0; }
+.modal li { margin: 6px 0; }
+.modal li.done { color: var(--success); }
+
+@media (max-width: 420px) {
+  .grid { grid-template-columns: 1fr; }
+}

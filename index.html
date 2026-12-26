@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#0B0D14" />
+    <title>PayLull</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%236E8BFF'/%3E%3C/svg%3E" />
+    <!-- Telegram WebApp SDK: WAJIB dimuat sebelum script lain -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <!-- Tipografi Void: Space Grotesk (display), Inter (body), JetBrains Mono (mono) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <!-- Set tema seawal mungkin (anti-flash): dark default, auto-detect Telegram -->
+    <script>
+      (function () {
+        try {
+          var tg = window.Telegram && window.Telegram.WebApp;
+          var inTg = !!(tg && tg.initData); // initData non-empty = benar-benar di dalam Telegram
+          var saved = localStorage.getItem("paylull.theme.v1");
+          var mode = (saved === "dark" || saved === "light")
+            ? saved
+            : (inTg && (tg.colorScheme === "dark" || tg.colorScheme === "light"))
+              ? tg.colorScheme
+              : "dark";
+          document.documentElement.dataset.theme = mode;
+        } catch (e) {
+          document.documentElement.dataset.theme = "dark";
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="app">
+      <header class="top">
+        <div class="brand">
+          <span class="logo">◼</span>
+          <div>
+            <h1>PayLull</h1>
+            <p class="tagline">Pay. Vanish. Leave no trace.</p>
+          </div>
+        </div>
+        <div class="top-right">
+          <div class="status" id="status">
+            <span class="dot" id="status-dot"></span>
+            <span id="status-text">Memuat WASM…</span>
+          </div>
+          <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Ganti tema" title="Ganti tema (gelap/terang)">☀️</button>
+        </div>
+      </header>
+
+      <nav class="tabs" id="tabs">
+        <button class="tab active" data-tab="aktifin">1 · Aktifin</button>
+        <button class="tab" data-tab="kirim">2 · Kirim</button>
+        <button class="tab" data-tab="minta">3 · Minta</button>
+      </nav>
+
+      <main>
+        <!-- ============ 1. AKTIFIN ============ -->
+        <section class="panel active" id="panel-aktifin">
+          <div id="aktifin-empty">
+            <h2>Belum ada dompet</h2>
+            <p class="muted">
+              Aktifkan dulu untuk membuat keyring kriptografi dan Pay Address
+              AnomaPay Anda. Ini dilakukan <strong>langsung di perangkat Anda</strong> —
+              kunci privat tidak pernah keluar dari browser.
+            </p>
+            <button class="btn primary" id="btn-activate">Aktifkan Dompet</button>
+            <button class="btn ghost" id="btn-passkey" title="Bonus: butuh secure context + hardware passkey">
+              Aktifkan pakai Passkey <span class="badge">bonus</span>
+            </button>
+            <p class="muted small" id="passkey-note">
+              Passkey memakai WebAuthn PRF — hanya tersedia di browser tertentu dan perlu HTTPS/localhost.
+            </p>
+          </div>
+
+          <div id="aktifin-done" hidden>
+            <h2>Dompet Anda aktif ✓</h2>
+            <p class="muted">Pay Address AnomaPay Anda (bagikan supaya bisa menerima pembayaran):</p>
+            <textarea id="my-address" class="addr" readonly spellcheck="false"></textarea>
+            <div class="row">
+              <button class="btn ghost" id="btn-copy-address">Salin</button>
+              <button class="btn ghost" id="btn-show-qr-address">Tampilkan QR</button>
+            </div>
+            <div class="qr-holder" id="qr-address-holder" hidden>
+              <img id="qr-address" alt="QR Pay Address" />
+            </div>
+            <p class="muted small">Kunci tersimpan lokal di perangkat ini (localStorage, terenkripsi-format JSON).</p>
+            <button class="btn danger" id="btn-reset">Reset dompet</button>
+          </div>
+        </section>
+
+        <!-- ============ 2. KIRIM ============ -->
+        <section class="panel" id="panel-kirim">
+          <h2>Kirim pembayaran</h2>
+          <p class="muted">Bayar ke Pay Address AnomaPay seseorang. Alamat divalidasi secara nyata.</p>
+
+          <label>Pay Address tujuan</label>
+          <textarea id="kirim-to" class="addr" placeholder="Tempel Pay Address penerima…" spellcheck="false"></textarea>
+          <div class="row">
+            <button class="btn ghost" id="btn-scan">Scan QR <span class="badge">bonus</span></button>
+            <button class="btn ghost" id="btn-validate">Validasi alamat</button>
+          </div>
+          <p class="hint" id="kirim-validate-hint"></p>
+
+          <div class="grid">
+            <div>
+              <label>Jumlah</label>
+              <input id="kirim-amount" type="text" inputmode="decimal" placeholder="0.00" />
+            </div>
+            <div>
+              <label>Catatan (opsional)</label>
+              <input id="kirim-memo" type="text" placeholder="Untuk apa?" />
+            </div>
+          </div>
+
+          <button class="btn primary block" id="btn-make-payment">Buat Link Pembayaran + QR</button>
+          <div id="kirim-result" hidden>
+            <p class="muted">Link pembayaran (bagikan ke penerima):</p>
+            <textarea id="kirim-link" class="addr" readonly spellcheck="false"></textarea>
+            <div class="qr-holder" id="qr-payment-holder">
+              <img id="qr-payment" alt="QR Link Pembayaran" />
+            </div>
+          </div>
+
+          <div class="sim-box">
+            <span class="badge sim">SIMULASI</span>
+            <p class="muted">
+              Settlement (mint/transfer/burn) di bawah ini <strong>disimulasikan</strong> —
+              butuh kredensial backend Heliax yang tidak tersedia di build ini.
+              <strong>Tidak ada transaksi asli &amp; tidak ada tx hash yang dibuat.</strong>
+            </p>
+            <button class="btn warn block" id="btn-settle">Bayar (Settlement — SIMULASI)</button>
+          </div>
+        </section>
+
+        <!-- ============ 3. MINTA ============ -->
+        <section class="panel" id="panel-minta">
+          <h2>Minta pembayaran</h2>
+          <p class="muted">Buat link + QR permintaan pembayaran yang mengarah ke Pay Address Anda.</p>
+
+          <div class="grid">
+            <div>
+              <label>Jumlah</label>
+              <input id="minta-amount" type="text" inputmode="decimal" placeholder="0.00" />
+            </div>
+            <div>
+              <label>Catatan (opsional)</label>
+              <input id="minta-memo" type="text" placeholder="Untuk apa?" />
+            </div>
+          </div>
+
+          <button class="btn primary block" id="btn-make-request">Buat Link Permintaan + QR</button>
+          <div id="minta-result" hidden>
+            <p class="muted">Link permintaan (bagikan ke pengirim):</p>
+            <textarea id="minta-link" class="addr" readonly spellcheck="false"></textarea>
+            <div class="qr-holder" id="qr-request-holder">
+              <img id="qr-request" alt="QR Link Permintaan" />
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="foot muted small">
+        Keyring &amp; Pay Address = <strong>nyata</strong> (SDK WASM). Settlement = <strong>simulasi</strong>.
+      </footer>
+    </div>
+
+    <!-- Modal simulasi settlement -->
+    <div class="overlay" id="sim-overlay" hidden>
+      <div class="modal">
+        <h3>Simulasi Settlement</h3>
+        <p class="muted">
+          Alur mint → transfer → burn <strong>tidak benar-benar dikirim</strong> ke jaringan.
+          Ini hanya demo untuk menunjukkan urutan langkah. Perlu kredensial backend Heliax
+          untuk settlement sungguhan.
+        </p>
+        <ol id="sim-steps">
+          <li>1 · Mint (deposit) ke shielded pool — <em>menunggu…</em></li>
+          <li>2 · Transfer (bayar) ke penerima — <em>menunggu…</em></li>
+          <li>3 · Burn (unwrap) — <em>menunggu…</em></li>
+        </ol>
+        <p class="hint" id="sim-note">Tidak ada tx hash nyata yang dibuat.</p>
+        <button class="btn primary block" id="sim-close">Tutup</button>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
